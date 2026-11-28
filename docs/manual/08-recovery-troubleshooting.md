@@ -658,10 +658,7 @@ s3bak: Unable to locate credentials
 ```
 
 The first means the `profile` named in the configuration is not in the
-`~/.aws/config` being read; the second means it is, but carries no key. Both
-are the usual reason a backup works when you type it and fails from a
-scheduler — a scheduled job reads the AWS configuration of the user it runs
-as ([Operating s3bak](07-operating.md)).
+`~/.aws/config` being read; the second means it is, but carries no key.
 
 For anything credential-shaped, the AWS CLI is the better instrument:
 `aws sts get-caller-identity --profile <profile>` says who you are, and

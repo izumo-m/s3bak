@@ -256,5 +256,5 @@ You now have a working backup and have seen the whole cycle. From here:
 - [Command reference](05-command-reference.md) for every command and option,
   including restoring to a different directory and printing a single file.
 - [Deleting safely](06-deleting-safely.md) before you first use `--delete`.
-- [Operating s3bak](07-operating.md) for a routine worth keeping: unattended
-  runs, hooks, and how to satisfy yourself that the backup is still good.
+- [Operating s3bak](07-operating.md) for a routine worth keeping: hooks, and
+  how to satisfy yourself that the backup is still good.

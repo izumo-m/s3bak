@@ -1,9 +1,9 @@
 # Operating s3bak
 
 Everything so far has been one command at a time, typed and watched. Operating
-s3bak is the rest of it: what runs on a schedule, what becomes of the output
-when nobody is reading it, and what the bucket does with the objects after
-they arrive.
+s3bak is the rest of it: the checks worth repeating, an entry shared between
+machines, hooks, and what the bucket does with the objects after they
+arrive.
 
 None of this is needed to have a backup. It is what turns a backup you made
 once into one you can still trust in a year.
@@ -15,13 +15,12 @@ once into one you can still trust in a year.
 | `s3bak push --all` | daily | the backup itself |
 | `s3bak verify --all` | daily | proves the stored objects still match the manifest |
 | `s3bak verify --checksum --all` | weekly | closes the size+mtime blind spot |
-| `s3bak status --delete --all` | monthly | shows what a scheduled push is keeping forever |
+| `s3bak status --delete --all` | monthly | shows what a push without `--delete` is keeping forever |
 | `s3bak push --delete` | by hand, when the above is what you meant | retires those backups |
 | a restore drill | quarterly, and after changing entries or excludes | proves a restore works |
 
-The push and the two `verify` runs belong in a scheduler. What follows them in
-the table wants a person, which is the whole reason it is not part of the
-push.
+What follows the two `verify` runs in the table wants a person, which is the
+whole reason it is not part of the push.
 
 ### The daily push
 
@@ -50,9 +49,8 @@ $ s3bak push --all
 $
 ```
 
-Silence is the normal result of a backup that is up to date, which is what
-makes a scheduled push worth reading: anything in the log is something that
-happened. A quiet push is cheap on the S3 side as well — per entry, one
+Silence is the normal result of a backup that is up to date: anything a push
+prints is something that happened. A quiet push is cheap on the S3 side as well — per entry, one
 manifest download, and for a directory entry one listing request per thousand
 objects. The work it does do is local: walking the tree and comparing every
 path against the manifest.
@@ -73,9 +71,8 @@ wsl.conf: OK (1 file record(s), 1 data object(s))
 demo: OK (3 file record(s), 3 data object(s))
 ```
 
-Every entry prints a line whether or not it found anything, so a quiet log
-still shows the check ran. It reads the manifest and lists the objects — no
-downloads, no writes — which makes it safe to run from a scheduler and safe to
+Every entry prints a line whether or not it found anything. It reads the
+manifest and lists the objects — no downloads, no writes — so it is safe to
 run with a credential that has no write permission at all. It needs no local
 copy of the tree either, so a second machine can be the one that watches.
 
@@ -101,7 +98,7 @@ troubleshooting](08-recovery-troubleshooting.md).
 
 ### The deletions nobody confirmed
 
-A scheduled push never deletes anything. That is deliberate, and it means the
+A push without `--delete` never deletes anything. That is deliberate, and it means the
 backup accumulates: every file you delete locally stays on S3 until you say
 otherwise. `status --delete` is how to see the accumulation without touching
 it:
@@ -217,156 +214,41 @@ copy up, `s3bak pull bin/prog1` brings the backup's down.
   pulled sends its older copies over the newer ones. A later `exchange -u`
   on the other machine sets that right, and bucket versioning keeps
   the overwritten objects, but the window is real: keep shared entries out
-  of a scheduled mirror push. A [group](05-command-reference.md#groups) of
+  of a plain `push --all`. A [group](05-command-reference.md#groups) of
   the shared entries under `-u` and another of the rest under a plain push
   keeps the two apart.
 - **One command at a time.** Two machines running s3bak against the same
   entry at once is the concurrent run the [scope](01-introduction.md) rules
-  out; stagger the schedules, or keep the exchange manual.
+  out; run the exchange on one machine at a time.
 
-## Running unattended
+## Running from cron
 
-### cron
+s3bak is built to be run by hand, at a terminal. Nothing stops cron from
+running it, but a few of its behaviours matter once nobody is watching:
 
-```crontab
-S3BAK_CONFIG=/home/you/.config/s3bak/config.py
-
-30 2 * * *  /home/you/.local/bin/s3bak push --all       >> /home/you/.local/state/s3bak.log 2>&1
-15 3 * * *  /home/you/.local/bin/s3bak verify --all     >> /home/you/.local/state/s3bak.log 2>&1
-15 4 * * 0  /home/you/.local/bin/s3bak verify --checksum --all >> /home/you/.local/state/s3bak.log 2>&1
-```
-
-The `S3BAK_CONFIG` line is only needed if the configuration is not at
-`~/.config/s3bak/config.py`. The absolute path to the executable is needed
-either way, because cron's `PATH` is not your shell's. The examples in this
-section name `~/.local/bin/s3bak`, where `uv tool install` puts it;
-`command -v s3bak` prints the path to write here.
-
-If you installed s3bak with mise, write its shim instead:
-`~/.local/share/mise/shims/s3bak` by default. Under `mise activate`,
-`command -v s3bak` prints a path inside one version's install directory, so a
-job that names it is not moved to the new version by `mise upgrade`. The shim
-picks the version from your mise config each time it runs, and needs neither
-an activated shell nor mise on `PATH`.
-
-Redirecting both streams into one file keeps the ordering of what s3bak
-printed: transfers go to standard output, warnings and errors to standard
-error. Without the redirect, cron mails you the output instead, which is a
-reasonable choice when the mail actually gets delivered.
-
-### systemd timer
-
-A user timer replaces the cron line and puts the output in the journal:
-
-```ini
-# ~/.config/systemd/user/s3bak.service
-[Unit]
-Description=s3bak push
-
-[Service]
-Type=oneshot
-ExecStart=%h/.local/bin/s3bak push --all
-```
-
-```ini
-# ~/.config/systemd/user/s3bak.timer
-[Unit]
-Description=Daily s3bak push
-
-[Timer]
-OnCalendar=daily
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-```
-
-`systemctl --user enable --now s3bak.timer` starts it, `journalctl --user -u
-s3bak` reads what it printed, and `systemctl --user start s3bak.service` runs
-it once by hand. `Persistent=true` makes a missed run happen at the next boot
-rather than being skipped, which matters on a machine that is not always on.
-A user unit stops when you log out unless `loginctl enable-linger` is set for
-the account.
-
-### What a scheduled run does not inherit
-
-- **`PATH`.** Name the s3bak executable absolutely, and name a hook's program
-  absolutely too: a hook is run without a shell, but its first item is still
-  looked up along `PATH`, and the minimal `PATH` a scheduler provides is a
-  poor place to look.
-- **`HOME`.** Both the default configuration path and `~/.aws` are found
-  through it. cron sets it; a system-level service unit may not.
-- **The AWS profile.** It is read from the `~/.aws/config` of whichever user
-  the job runs as. A backup that works when you type it and fails from a
-  root-owned schedule is almost always this.
-- **A terminal.** Colour switches itself off, and `--delete` without `--yes`
-  answers no to everything rather than blocking on a prompt nobody can see
-  ([Deleting safely](06-deleting-safely.md)).
-
-### Two runs at once
-
-s3bak takes no lock. Two pushes of one entry running at the same time will
-interleave their uploads and then publish two manifests, the second describing
-a tree the first has already changed. Nothing is corrupted, but the surviving
-manifest can disagree with the objects until the next push settles it.
-
-Under cron, keep the runs apart with `flock`:
-
-```sh
-flock -n /home/you/.local/state/s3bak.lock /home/you/.local/bin/s3bak push --all
-```
-
-`-n` makes a run that finds the lock held give up immediately instead of
-queueing behind a push that is still going.
-
-A systemd timer needs nothing: the service unit will not start a second copy
-of itself while the first is still running.
-
-### Reading the exit status
-
-| Exit | What a scheduled run should do |
-| --- | --- |
-| 0 | nothing; the work is done |
-| 1 | look — something prevented the result |
-| 2 | look — the work was done, but something warned |
-| 3 and up | a hook failed, with its own status |
-| 130 | interrupted |
-
-Exit 2 is the one worth wiring up, because it is the one that looks like
-success from a distance: the backup happened, and something about it deserves
-a human. An unreadable directory skipped during a push, a stale record skipped
-during a pull, anything `verify` warned about.
-
-```sh
-#!/bin/sh
-/home/you/.local/bin/s3bak push --all
-status=$?
-[ "$status" -eq 0 ] || echo "s3bak push exited $status" | mail -s "s3bak" you@example.com
-exit "$status"
-```
-
-Under `--all`, one entry's failure does not stop the others. The failing entry
-reports and the rest go on doing their work:
-
-```console
-$ s3bak push --all
-s3bak: target does not exist: /home/you/vault
-upload: /etc/wsl.conf to s3://my-bucket/backup/wsl.conf
-Updating s3://my-bucket/backup/wsl.conf-manifest.jsonl
-upload: /home/you/demo/notes.txt to s3://my-bucket/backup/demo/notes.txt
-Updating s3://my-bucket/backup/demo-manifest.jsonl
-```
-
-That run exits 1 for the entry that failed, having backed up every entry that
-could.
-
-### Unattended deletion
-
-A mirror that removes what you removed needs `--yes`, since there is nobody to
-answer the questions. Rehearse it with `--dry-run` first, and read
-[Deleting safely](06-deleting-safely.md) before scheduling it at all: `--yes`
-is the flag that turns the confirmation prompt off, and the prompt is the last
-thing standing between a local mistake and the backup of what it destroyed.
+- **A push with nothing to do prints nothing**, while `verify` prints one line
+  per entry whether or not it found anything. Anything a push leaves in the log
+  is something that happened; a missing `verify` line is a check that did not
+  run.
+- **Exit 2 needs attention as much as exit 1.** It means the work was done but
+  something warned — an unreadable directory skipped during a push, anything
+  `verify` warned about — and it looks like success from a distance. 3 and up
+  is a hook's own status ([Exit codes](05-command-reference.md#exit-codes)).
+- **`--delete` without `--yes` deletes nothing.** Without a terminal on both
+  standard input and standard error it answers no to everything and still
+  exits 0, so what you removed locally stays in the backup. `--yes` deletes
+  without asking, which removes the last thing standing between a local
+  mistake and the backup of what it destroyed: rehearse with `--dry-run`, and
+  read [Deleting safely](06-deleting-safely.md) first.
+- **Runs must not overlap.** s3bak takes no lock. Two pushes of one entry at
+  the same time interleave their uploads and publish two manifests, the second
+  describing a tree the first has already changed. Nothing is corrupted, but
+  the surviving manifest can disagree with the objects until the next push
+  settles it. Two machines working on a [shared
+  entry](#sharing-an-entry-between-machines) at the same time are the same
+  case.
+- **A hook's program is looked up along `PATH`.** A hook runs without a shell,
+  so under cron's minimal `PATH` name its program absolutely.
 
 ## Hooks
 
@@ -749,5 +631,5 @@ detects changes](04-change-detection.md)).
   do about anything the routine above reports.
 - [Platform notes](09-platform-notes.md) for what changes on Windows, macOS,
   and WSL2, and for S3-compatible services.
-- [Deleting safely](06-deleting-safely.md) before scheduling anything with
-  `--delete` in it.
+- [Deleting safely](06-deleting-safely.md) before putting `--yes` on a
+  `--delete`.

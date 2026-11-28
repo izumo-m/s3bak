@@ -425,7 +425,7 @@ is built on are these.
   only the entry's own key. This is how the residue of an entry that used to
   be a directory is retired; the manifest itself is untouched.
 - **`--yes` is not a separate lane.** It auto-confirms the same candidates
-  through the same paths, so an unattended run and its `--dry-run` rehearsal
+  through the same paths, so a `--yes` run and its `--dry-run` rehearsal
   cannot diverge. Without a TTY on both stdin and stderr, `--delete` without
   `--yes` answers no to everything: a question nobody can see must not block,
   and keeping a backup is a valid answer rather than a failure.

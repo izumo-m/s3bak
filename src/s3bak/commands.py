@@ -179,7 +179,7 @@ class _PushDeletePlan:
     # The per-orphan decision. None ONLY where --delete was not given: every
     # --delete plan below resolves it to a callable before returning, and the
     # journal reads a None as "keep every orphan" - which would silently turn
-    # an unattended --yes run into a no-op.
+    # a --yes run into a no-op.
     lane: FileFilter | None
     confirmer: DeleteConfirmer | None  # --delete without --yes (asked or auto-n)
     walker: localwalk.ManifestWalker | None = None  # the sync's local walker (--delete only)
@@ -245,7 +245,7 @@ def _plan_push_deletes(
 
         def report_record(rel: str, e: ManifestEntry) -> bool:
             # --yes auto-confirms, a dry run reports; both drop the candidate
-            # through this one path, so the unattended run and its rehearsal
+            # through this one path, so the --yes run and its rehearsal
             # cannot diverge (there is no separate mirror lane).
             if not plan.allow():
                 return False
@@ -2749,8 +2749,8 @@ class _VerifyReport:
         self.pendings += 1
 
     def finish(self) -> int:
-        """Print the per-entry summary line - the record/object tallies double
-        as a heartbeat for cron logs - and return the entry's exit status."""
+        """Print the per-entry summary line - printed even for a clean entry,
+        so every checked entry shows - and return the entry's exit status."""
         counts = f"{self.file_records} file record(s), {self.objects} data object(s)"
         if self.pendings:
             counts += f", {self.pendings} pending change(s)"

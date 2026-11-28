@@ -8,7 +8,7 @@ checks the manifest against the stored objects — until a restore fails,
 nothing does. `verify` closes that gap, and it is strictly read-only: it needs
 only `s3:ListBucket` and `s3:GetObject` (the manifest download), changes
 nothing, and reports through the standard exit codes, which makes it safe to
-run unattended on any host — including one that has no local copy of the tree.
+run on any host — including one that has no local copy of the tree.
 
 What each finding means to a user, and what settles it, is the manual
 ([recovery and troubleshooting](manual/08-recovery-troubleshooting.md)); this
@@ -116,7 +116,7 @@ The severity rule, which decides both the exit code and how loud a finding is:
   simply not pushed yet.
 
 Every entry also prints a one-line summary (`OK` or finding counts, with
-record and object tallies), so a quiet cron log still shows the check ran.
+record and object tallies), so a clean run still shows each entry was checked.
 
 ## What verify does not do
 

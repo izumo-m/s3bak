@@ -608,7 +608,7 @@ class PushJournal:
         # run without --delete: every orphan is still observed - the cursor
         # needs it - and kept. Assert rather than fall back: a delete_mode run
         # that arrived here with no decision would keep every orphan silently,
-        # turning an unattended --yes push into a no-op instead of failing.
+        # turning a --yes push into a no-op instead of failing.
         assert not (delete_mode and object_delete is None), (
             "a --delete run must carry a per-orphan decision"
         )

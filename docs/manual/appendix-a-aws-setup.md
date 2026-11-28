@@ -38,7 +38,7 @@ In this order:
    machine as a named profile.
 
 The user exists so that the credential sitting on your machine is not your own
-account's. A backup runs unattended and keeps its key in a file; that key
+account's. A backup keeps its key in a file on the machine; that key
 should be able to do exactly one thing, which is write to one path of one
 bucket. The policy in step 2 is what makes it so.
 

@@ -359,5 +359,5 @@ with the reasoning inline.
   `mtime_window` do once a command is running.
 - [Command reference](05-command-reference.md) for the options that override
   what is configured here.
-- [Operating s3bak](07-operating.md) for hooks, unattended runs, and the rest
-  of a working routine.
+- [Operating s3bak](07-operating.md) for hooks and the rest of a working
+  routine.

@@ -145,7 +145,7 @@ s3bak status --delete bin     # also list what push --delete would offer (D)
 s3bak pull bin home-docs      # restore selected entries in parallel
 s3bak pull bin -o /tmp/out    # restore the bin entry to /tmp/out
 s3bak pull bin --delete --dry-run  # preview a mirror restore
-s3bak push --all --delete --yes    # unattended mirror (e.g. cron)
+s3bak push --all --delete --yes    # mirror deletions without asking
 s3bak push bin/subdir         # entry-rooted syntax; independent of CWD
 s3bak exchange -u bin         # exchange newer files with another machine
 s3bak verify --all            # check manifests against stored objects

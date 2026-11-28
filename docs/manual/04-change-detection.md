@@ -222,10 +222,9 @@ case where it did not move at all.
 
 ### Keeping it short-lived
 
-Run `verify --checksum` on a schedule — weekly is a reasonable starting point
-— and the blind spot has a bounded lifetime. It needs no write permission and
-changes nothing, so it is safe to run from cron; a plain `verify` is cheap
-enough to run daily. [Operating s3bak](07-operating.md) puts both into a
+Run `verify --checksum` regularly — weekly is a reasonable starting point —
+and the blind spot has a bounded lifetime. It needs no write permission and
+changes nothing; a plain `verify` is cheap enough to run daily. [Operating s3bak](07-operating.md) puts both into a
 routine.
 
 ## What the other commands compare

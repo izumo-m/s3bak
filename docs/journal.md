@@ -144,7 +144,7 @@ change to a published contract. s3bak deletes the file once the hook returns
   asked as its skip-over arrives; a vanished directory record, decided
   post-order through its ` ` line — next bullet). `--yes` is not a separate
   lane: it auto-confirms the same candidates through the same paths without
-  prompting, so an unattended run and its `--dry-run` rehearsal cannot
+  prompting, so a `--yes` run and its `--dry-run` rehearsal cannot
   diverge. An orphan answered `n` writes nothing: the record stays. Once
   the walk warns about real tree content (`scan_incomplete`) — or the sync
   itself stopped mid-stream, parking the cursor over records it never
@@ -184,8 +184,8 @@ journal, both in ascending key order:
 manifest yet" needs no special case; a pure no-op push produces an empty
 journal and rewrites nothing, and a `--delete` run whose directory-record
 candidates were all kept leaves only ` ` lines — no real event, so nothing
-is rewritten or re-uploaded (a cron all-no run must not republish an
-identical manifest forever).
+is rewritten or re-uploaded (an all-no run must not republish an identical
+manifest every time).
 
 Every keep/drop policy — keep-by-default, the `--delete` confirmation, the
 `--yes` auto-confirmation, the incomplete-scan gate — lives in the emitter as

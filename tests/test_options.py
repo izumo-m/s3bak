@@ -281,7 +281,7 @@ def _orphan_tree(ws) -> None:
     shutil.rmtree(ws.root / "data" / "sub")
 
 
-def test_push_delete_yes_mirrors_unattended(ws, answers):
+def test_push_delete_yes_mirrors_without_asking(ws, answers):
     _orphan_tree(ws)
 
     res = ws.run("push", "--delete", "--yes", "data", expect_rc=0)
@@ -591,7 +591,7 @@ def test_push_delete_all_no_run_skips_the_manifest_rewrite(ws):
     # A non-TTY --delete answers no to everything: the directory-record
     # candidates leave only no-change placeholder lines in the journal, and a
     # journal without one real event must not rewrite (or re-upload) the
-    # manifest - a cron run would otherwise republish it forever.
+    # manifest - every such run would otherwise republish it.
     _nested_orphan_tree(ws)
     ws.run("push", "data", expect_rc=0)  # settle the root-mtime drift first
 
@@ -742,8 +742,8 @@ def test_push_delete_with_all_answers_no_converges(ws):
     # A kept record must not read as "structure changed" beyond the directory
     # mtime the deletion itself bumped: the first non-TTY push --delete
     # settles that drift, and the second run - with nothing left to see -
-    # may not rewrite the manifest or produce output, or a cron mirror would
-    # re-upload and fire post_hook forever.
+    # may not rewrite the manifest or produce output, or every repeated run
+    # would re-upload and fire post_hook.
     ws.write("data/keep.txt", "k")
     ws.write("data/gone.txt", "g")
     ws.config({"data": {"path": str(ws.root / "data")}})

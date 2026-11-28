@@ -134,7 +134,7 @@ def test_push_delete_offers_excluded_objects_as_orphans(ws, answers):
     assert (ws.root / "data" / "cache" / "c.txt").read_text() == "c"  # local untouched
 
 
-def test_push_delete_yes_prunes_excluded_objects_unattended(ws, answers):
+def test_push_delete_yes_prunes_excluded_objects(ws, answers):
     _push_then_exclude_cache(ws)
 
     ws.run("push", "--delete", "--yes", "data", expect_rc=0)

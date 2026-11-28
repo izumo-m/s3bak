@@ -684,9 +684,8 @@ $ s3bak verify demo
 demo: OK (5 file record(s), 5 data object(s))
 ```
 
-Every run ends with one summary line per entry — the tallies double as a
-heartbeat for a scheduled run. Findings come first, and change the shape of
-that line:
+Every run ends with one summary line per entry, even when it found nothing.
+Findings come first, and change the shape of that line:
 
 ```console
 $ s3bak verify demo
@@ -973,7 +972,7 @@ it as a stale manifest.
 | 130 | interrupted (`Ctrl-C`, once for an orderly stop or twice to leave at once) |
 | 141 | the output pipe was closed |
 
-Exit 2 is the one worth wiring into a scheduled run. It means s3bak did what
+Exit 2 is the one easy to mistake for success. It means s3bak did what
 it was asked and something is nonetheless not right — an unreadable directory
 skipped during a push, a stale record skipped during a pull, anything `verify`
 warned about. The work was done; a human should still look.

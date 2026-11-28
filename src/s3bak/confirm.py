@@ -44,7 +44,7 @@ class DeletionAbortedError(Exception):
 
 class AnswerMode(Enum):
     ASK = auto()  # interactive: prompt per deletion candidate
-    ALL_YES = auto()  # --yes: delete everything unattended
+    ALL_YES = auto()  # --yes: delete every candidate without asking
     ALL_NO = auto()  # non-interactive without --yes: keep everything
 
 

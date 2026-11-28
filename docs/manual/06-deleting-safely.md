@@ -330,10 +330,10 @@ The per-item prompt exists for exactly this. Two habits make it safe:
 - **Rehearse.** `pull --delete --dry-run` lists every candidate without asking
   or removing, and `status` names the local-only files as `A` lines beforehand.
 
-## Unattended runs
+## `--yes`, and no terminal
 
-`--yes` answers yes to every question. It is the flag that makes a mirror
-possible from cron, and it is also the flag that removes the safety net:
+`--yes` answers yes to every question. It is also the flag that removes the
+safety net:
 
 ```console
 $ s3bak push --delete --yes demo
@@ -350,11 +350,9 @@ $ s3bak push --delete demo < /dev/null
 Updating s3://my-bucket/backup/demo-manifest.jsonl
 ```
 
-That is a valid outcome, not a failure — "no" is an answer — so a scheduled
-`push --delete` that nobody added `--yes` to does the backup and quietly keeps
-everything. Whether that is what you wanted is worth checking with
-`status --delete` from time to time. [Operating s3bak](07-operating.md) puts
-this into a routine.
+That is a valid outcome, not a failure — "no" is an answer — so the backup
+is done and everything is kept; `status --delete` still lists what was
+kept.
 
 ## When you answer `q`
 
