@@ -1,10 +1,8 @@
 # Release procedure
 
-`main` carries released versions only: it moves by merging `develop` at a
-release, and the annotated tag `vX.Y.Z` sits on that merge. After the release
-`develop` is fast-forwarded to `main`, so `develop` always contains `main`,
-and a release that was never merged shows up as a `main` that `develop` does
-not contain.
+A release merges `develop` into `main` with a merge commit, and the annotated
+tag `vX.Y.Z` sits on that merge. After the release `develop` is
+fast-forwarded to `main`.
 
 Steps 2 to 6 write to the public repository; confirm before running them.
 
