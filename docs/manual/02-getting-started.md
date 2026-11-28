@@ -25,20 +25,51 @@ and whether they reach the bucket. Appendix A uses it for both.
 
 ## Install s3bak
 
-s3bak is installed with [uv](https://docs.astral.sh/uv/):
+Install s3bak with either [uv](https://docs.astral.sh/uv/) or
+[mise](https://mise.jdx.dev/). Whichever you use, `s3bak --version` then
+prints the installed version, which confirms the command is on your `PATH`.
+
+Use one of them, not both: with both, which `s3bak` runs depends on the order
+of your `PATH`. To switch, first remove the other install:
+`uv tool uninstall s3bak`, or `mise unuse -g pypi:izumo-m/s3bak` followed by
+`mise uninstall --all pypi:izumo-m/s3bak`. `mise unuse` alone takes s3bak out
+of the config but leaves the installed copy and its shim behind.
+
+### With uv
 
 ```sh
 uv tool install git+https://github.com/izumo-m/s3bak
 ```
 
-`s3bak --version` prints the installed version, which confirms the command is
-on your `PATH`. To try s3bak without installing it, run
+To try s3bak without installing it, run
 `uvx --from git+https://github.com/izumo-m/s3bak s3bak --help` instead.
 
 Later, `uv tool upgrade s3bak --reinstall` updates it. `--reinstall` is
 required: the install tracks the repository's default branch rather than a
 pinned commit, so without it uv may consider its cached clone current and skip
 fetching new commits.
+
+### With mise
+
+mise installs s3bak through its
+[`pypi` backend](https://mise.jdx.dev/dev-tools/backends/pypi.html), which
+installs with uv, or with pipx when uv is not available:
+
+```sh
+mise use -g uv    # skip this if you already have uv
+mise use -g pypi:izumo-m/s3bak
+```
+
+The second command installs s3bak and records it in the global mise config.
+The `s3bak` command is on your `PATH` wherever
+[mise is activated](https://mise.jdx.dev/getting-started.html). To try s3bak
+without adding it to a mise config, run
+`mise exec uv pypi:izumo-m/s3bak -- s3bak --help` instead.
+
+Later, `mise upgrade pypi:izumo-m/s3bak` updates it. mise installs the latest
+GitHub release, and by default passes over one published less than 24 hours
+ago ([`minimum_release_age`](https://mise.jdx.dev/security.html)); add
+`--minimum-release-age 0s` to `mise use` or `mise upgrade` to take it sooner.
 
 ## Write the configuration file
 

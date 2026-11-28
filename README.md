@@ -18,6 +18,14 @@ automatically), which brings in boto3. No separate AWS CLI install is required.
 
 ## Install
 
+Install with either uv or mise, not both: with both, which `s3bak` runs
+depends on the order of your `PATH`. To switch, first remove the other install:
+`uv tool uninstall s3bak`, or `mise unuse -g pypi:izumo-m/s3bak` followed by
+`mise uninstall --all pypi:izumo-m/s3bak` (`unuse` alone leaves the installed
+copy and its shim behind).
+
+### With uv
+
 With [uv](https://docs.astral.sh/uv/):
 
 ```sh
@@ -28,7 +36,7 @@ uv tool install git+https://github.com/izumo-m/s3bak
 uvx --from git+https://github.com/izumo-m/s3bak s3bak --help
 ```
 
-## Update
+To update:
 
 ```sh
 uv tool upgrade s3bak --reinstall
@@ -37,6 +45,33 @@ uv tool upgrade s3bak --reinstall
 The install tracks the default branch, not a pinned commit, so `--reinstall`
 is required — otherwise `uv` may treat the cached clone as already up to date
 and skip fetching new commits.
+
+### With mise
+
+With [mise](https://mise.jdx.dev/), through its
+[`pypi` backend](https://mise.jdx.dev/dev-tools/backends/pypi.html):
+
+```sh
+# The pypi backend installs with uv (pipx without uv); skip this if you have uv
+mise use -g uv
+
+# Install the `s3bak` command and record it in the global mise config
+mise use -g pypi:izumo-m/s3bak
+
+# ...or run it without adding s3bak to a mise config
+mise exec uv pypi:izumo-m/s3bak -- s3bak --help
+```
+
+To update:
+
+```sh
+mise upgrade pypi:izumo-m/s3bak
+```
+
+mise installs the latest GitHub release. By default it passes over a release
+published less than 24 hours ago
+([`minimum_release_age`](https://mise.jdx.dev/security.html)); to take one
+sooner, add `--minimum-release-age 0s` to `mise use` or `mise upgrade`.
 
 ## Configuration
 
@@ -159,6 +194,9 @@ to try out local changes without a venv), and to update it after a change:
 ```sh
 uv tool install . --reinstall
 ```
+
+This is a uv install, so first remove an s3bak installed with mise (see
+[Install](#install)).
 
 To poke at s3bak against a real S3-compatible endpoint, `scripts/` brings up a
 local MinIO stack: `scripts/compose-up.sh && source scripts/minio-env.sh`.

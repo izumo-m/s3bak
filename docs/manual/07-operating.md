@@ -238,8 +238,16 @@ S3BAK_CONFIG=/home/you/.config/s3bak/config.py
 
 The `S3BAK_CONFIG` line is only needed if the configuration is not at
 `~/.config/s3bak/config.py`. The absolute path to the executable is needed
-either way, because cron's `PATH` is not your shell's; `command -v s3bak`
-prints the path to write here.
+either way, because cron's `PATH` is not your shell's. The examples in this
+section name `~/.local/bin/s3bak`, where `uv tool install` puts it;
+`command -v s3bak` prints the path to write here.
+
+If you installed s3bak with mise, write its shim instead:
+`~/.local/share/mise/shims/s3bak` by default. Under `mise activate`,
+`command -v s3bak` prints a path inside one version's install directory, so a
+job that names it is not moved to the new version by `mise upgrade`. The shim
+picks the version from your mise config each time it runs, and needs neither
+an activated shell nor mise on `PATH`.
 
 Redirecting both streams into one file keeps the ordering of what s3bak
 printed: transfers go to standard output, warnings and errors to standard
