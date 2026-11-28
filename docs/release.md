@@ -15,7 +15,11 @@ Steps 2 to 6 write to the public repository; confirm before running them.
 2. On `main`, merge `develop` with a merge commit: `git merge --no-ff develop`.
 3. Tag the merge result: `git tag -a vX.Y.Z -m vX.Y.Z`.
 4. On `develop`, fast-forward to `main`: `git merge --ff-only main`.
-5. Push: `git push origin main develop vX.Y.Z`.
+5. Push `main` on its own, then the rest: `git push origin main`, then
+   `git push origin develop vX.Y.Z`. GitHub has been seen not to start its
+   dependency graph job for a push that updates `main` together with other
+   refs; the graph, and the Dependabot alerts drawn from it, then keep
+   describing an older `uv.lock`.
 6. Create the GitHub Release: `scripts/gh-release.sh vX.Y.Z`. The notes are
    that version's CHANGELOG section, read from the tag; preview them first
    with `scripts/gh-release.sh --dry-run vX.Y.Z`. Every tag is checked
